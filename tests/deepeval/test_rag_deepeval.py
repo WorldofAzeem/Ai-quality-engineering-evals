@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -15,9 +16,23 @@ from deepeval.test_case import LLMTestCase
 API_BASE_URL = os.getenv("RAG_API_URL", "http://127.0.0.1:8000")
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", os.getenv("MODEL_NAME", "llama3.2:1b"))
-REQUEST_TIMEOUT = int(os.getenv("EVAL_TIMEOUT_SECONDS", "120"))
+REQUEST_TIMEOUT = int(os.getenv("EVAL_TIMEOUT_SECONDS", "180"))
+RUN_ASYNC = os.getenv("DEEPEVAL_RUN_ASYNC", "false").strip().lower() in {"1", "true", "yes"}
+INCLUDE_REASON = os.getenv("DEEPEVAL_INCLUDE_REASON", "true").strip().lower() in {"1", "true", "yes"}
+OLLAMA_KEEP_ALIVE = os.getenv("OLLAMA_KEEP_ALIVE", "15m")
 
 GOLDEN_PATH = Path(__file__).resolve().parent / "golden_qa.json"
+
+_FENCE_RE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE | re.MULTILINE)
+
+
+def _extract_json_object(raw: str) -> str:
+    cleaned = _FENCE_RE.sub("", raw).strip()
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        return cleaned[start : end + 1]
+    return cleaned
 
 
 class OllamaJudgeLLM(DeepEvalBaseLLM):
@@ -32,12 +47,16 @@ class OllamaJudgeLLM(DeepEvalBaseLLM):
     def get_model_name(self) -> str:
         return f"ollama/{self.model_name}"
 
-    def _chat(self, prompt: str, schema: Any | None = None) -> str:
+    def _chat(self, messages: list[dict[str, str]], schema: Any | None = None) -> str:
         payload: dict[str, Any] = {
             "model": self.model_name,
             "stream": False,
-            "messages": [{"role": "user", "content": prompt}],
-            "options": {"temperature": 0},
+            "keep_alive": OLLAMA_KEEP_ALIVE,
+            "messages": messages,
+            "options": {
+                "temperature": 0,
+                "num_ctx": int(os.getenv("OLLAMA_JUDGE_CTX", "4096")),
+            },
         }
         if schema is not None:
             if hasattr(schema, "model_json_schema"):
@@ -54,14 +73,50 @@ class OllamaJudgeLLM(DeepEvalBaseLLM):
         data = resp.json()
         return str(data.get("message", {}).get("content", "")).strip()
 
+    def _validate_schema(self, content: str, schema: Any) -> Any:
+        candidate = _extract_json_object(content)
+        parsed = json.loads(candidate)
+        if hasattr(schema, "model_validate"):
+            return schema.model_validate(parsed)
+        return parsed
+
     def generate(self, prompt: str, schema: Any | None = None) -> Any:
-        content = self._chat(prompt, schema=schema)
-        if schema is not None:
-            parsed = json.loads(content)
-            if hasattr(schema, "model_validate"):
-                return schema.model_validate(parsed)
-            return parsed
-        return content
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "You are a strict evaluation judge. Follow instructions literally and "
+                    "never invent facts outside the provided prompt."
+                ),
+            },
+            {"role": "user", "content": prompt},
+        ]
+        content = self._chat(messages, schema=schema)
+        if schema is None:
+            return content
+
+        try:
+            return self._validate_schema(content, schema)
+        except Exception as first_err:
+            repair_messages = messages + [
+                {"role": "assistant", "content": content[:2000]},
+                {
+                    "role": "user",
+                    "content": (
+                        "Your previous response did not match the required JSON schema. "
+                        "Return ONLY valid JSON matching the schema with no extra text."
+                    ),
+                },
+            ]
+            repaired = self._chat(repair_messages, schema=schema)
+            try:
+                return self._validate_schema(repaired, schema)
+            except Exception as second_err:
+                snippet = repaired[:300].replace("\n", " ")
+                raise ValueError(
+                    f"OllamaJudgeLLM schema validation failed after repair "
+                    f"(first={first_err}; second={second_err}; raw={snippet!r})"
+                ) from second_err
 
     async def a_generate(self, prompt: str, schema: Any | None = None) -> Any:
         return self.generate(prompt, schema=schema)
@@ -113,7 +168,7 @@ def test_rag_golden_qa(case: dict[str, Any], judge_llm: OllamaJudgeLLM) -> None:
     )
 
     metrics = [
-        FaithfulnessMetric(threshold=0.5, model=judge_llm, include_reason=True),
-        AnswerRelevancyMetric(threshold=0.5, model=judge_llm, include_reason=True),
+        FaithfulnessMetric(threshold=0.5, model=judge_llm, include_reason=INCLUDE_REASON),
+        AnswerRelevancyMetric(threshold=0.5, model=judge_llm, include_reason=INCLUDE_REASON),
     ]
-    assert_test(test_case, metrics)
+    assert_test(test_case, metrics, run_async=RUN_ASYNC)
