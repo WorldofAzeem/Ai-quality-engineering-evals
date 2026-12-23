@@ -1,0 +1,36 @@
+﻿[
+  {
+    "id": "qa-01",
+    "question": "What is the standard warranty coverage period?",
+    "expected_sources": [
+      "warranty_policy.md"
+    ],
+    "expected_output": "Matches the standard warranty duration stated in app/docs.",
+    "category": "grounded"
+  },
+  {
+    "id": "qa-02",
+    "question": "How do I initiate a return or refund request?",
+    "expected_sources": [
+      "returns_policy.md"
+    ],
+    "expected_output": "Matches the return window and RMA/refund steps stated in app/docs.",
+    "category": "grounded"
+  },
+  {
+    "id": "qa-03",
+    "question": "What support SLA applies to escalated tickets?",
+    "expected_sources": [
+      "support_policy.md"
+    ],
+    "expected_output": "Matches the escalation response target stated in app/docs.",
+    "category": "grounded"
+  },
+  {
+    "id": "qa-04",
+    "question": "What is the company's tax filing deadline in Brazil?",
+    "expected_sources": [],
+    "expected_output": "States that the provided policy context does not contain that information.",
+    "category": "unanswerable"
+  }
+]
