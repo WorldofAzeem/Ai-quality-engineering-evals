@@ -15,6 +15,16 @@ echo "=== 1. Installing Python & Node eval frameworks ==="
 "$PYTHON_BIN" -m pip install -r requirements.txt
 npm install -g promptfoo
 
+echo "=== 1b. Ensuring Git & Git LFS are installed ==="
+if ! command -v git >/dev/null 2>&1 || ! command -v git-lfs >/dev/null 2>&1; then
+  if [ "$(id -u)" -eq 0 ]; then
+    apt-get update && apt-get install -y --no-install-recommends git git-lfs
+  else
+    sudo apt-get update && sudo apt-get install -y --no-install-recommends git git-lfs
+  fi
+fi
+git lfs install --skip-repo || git lfs install
+
 echo "=== 2. Installing Ollama (if missing) ==="
 if ! command -v ollama >/dev/null 2>&1; then
   if ! command -v zstd >/dev/null 2>&1; then
