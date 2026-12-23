@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PYTHON_BIN="/home/codespace/.python/current/bin/python"
-if [ ! -x "$PYTHON_BIN" ]; then
-  PYTHON_BIN="$(command -v python3 || command -v python)"
+PYTHON_BIN="$(command -v python3 || command -v python)"
+if [ -z "$PYTHON_BIN" ] || [ ! -x "$PYTHON_BIN" ]; then
+  echo "Error: Python 3 executable not found on PATH." >&2
+  exit 1
 fi
 
-# Ensure user/site-packages CLI directories are on PATH
 SITE_BIN="$("$PYTHON_BIN" -c "import site; print(site.getusersitepackages() + '/bin')" 2>/dev/null || true)"
 export PATH="$HOME/.local/bin:${SITE_BIN}:$PATH"
 

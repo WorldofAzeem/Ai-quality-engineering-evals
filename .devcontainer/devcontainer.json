@@ -1,43 +1,46 @@
 {
-  "name": "AI QA Eval Lab (Zero-Touch Setup)",
-  "image": "mcr.microsoft.com/devcontainers/python:3.13",
-  "features": {
-    "ghcr.io/devcontainers/features/node:1": {
-      "version": "lts"
+    "name": "AI QA Eval Lab (Zero-Touch Setup)",
+    "image": "mcr.microsoft.com/devcontainers/python:3.13",
+    "features": {
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "lts"
+        }
     },
-    "ghcr.io/prulloac/devcontainer-features/ollama:1.0.1": {}
-  },
-  "forwardPorts": [8000, 11434, 6006],
-  "portsAttributes": {
-    "8000": {
-      "label": "RAG API (Swagger: /docs)",
-      "onAutoForward": "openPreview"
+    "forwardPorts": [
+        8000,
+        11434,
+        6006
+    ],
+    "portsAttributes": {
+        "8000": {
+            "label": "RAG API (Swagger: /docs)",
+            "onAutoForward": "openPreview"
+        },
+        "11434": {
+            "label": "Ollama Local Server",
+            "onAutoForward": "silent"
+        },
+        "6006": {
+            "label": "Arize Phoenix Traces UI",
+            "onAutoForward": "notify"
+        }
     },
-    "11434": {
-      "label": "Ollama Local Server",
-      "onAutoForward": "silent"
+    "containerEnv": {
+        "DEEPEVAL_TELEMETRY_OPT_OUT": "1",
+        "MODEL_NAME": "llama3.2:1b",
+        "EMBED_MODEL": "nomic-embed-text",
+        "PHOENIX_PROJECT_NAME": "ai-qa-eval-lab",
+        "PHOENIX_COLLECTOR_ENDPOINT": "http://127.0.0.1:6006"
     },
-    "6006": {
-      "label": "Arize Phoenix Traces UI",
-      "onAutoForward": "notify"
+    "postCreateCommand": "bash .devcontainer/setup.sh",
+    "postStartCommand": "bash .devcontainer/start.sh",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "redhat.vscode-yaml"
+            ]
+        }
     }
-  },
-  "containerEnv": {
-    "DEEPEVAL_TELEMETRY_OPT_OUT": "1",
-    "MODEL_NAME": "llama3.2:1b",
-    "EMBED_MODEL": "nomic-embed-text",
-    "PHOENIX_PROJECT_NAME": "ai-qa-eval-lab",
-    "PHOENIX_COLLECTOR_ENDPOINT": "http://127.0.0.1:6006"
-  },
-  "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postStartCommand": "bash .devcontainer/start.sh",
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "ms-python.python",
-        "ms-python.vscode-pylance",
-        "redhat.vscode-yaml"
-      ]
-    }
-  }
 }
