@@ -1,36 +1,36 @@
 [
   {
     "id": "qa-01",
-    "question": "What is the standard warranty coverage period?",
+    "category": "grounded",
+    "question": "What are the warranty coverage periods for new hardware, refurbished devices, and accessories?",
+    "expected_output": "Northstar Electronics covers newly purchased hardware devices for 24 months, refurbished devices sold directly by Northstar for 12 months, and accessories (cables, power adapters, and carrying cases) for 6 months.",
     "expected_sources": [
       "warranty_policy.md"
-    ],
-    "expected_output": "Matches the standard warranty duration stated in app/docs.",
-    "category": "grounded"
+    ]
   },
   {
     "id": "qa-02",
-    "question": "How do I initiate a return or refund request?",
+    "category": "grounded",
+    "question": "How long do I have to submit an RMA claim, and how long does repair or replacement take?",
+    "expected_output": "Submit an RMA claim through the Support Portal within 30 calendar days of noticing the defect. Approved claims are repaired or replaced with a refurbished unit of equivalent functionality within 10 business days of warehouse receipt.",
     "expected_sources": [
-      "returns_policy.md"
-    ],
-    "expected_output": "Matches the return window and RMA/refund steps stated in app/docs.",
-    "category": "grounded"
+      "warranty_policy.md"
+    ]
   },
   {
     "id": "qa-03",
-    "question": "What support SLA applies to escalated tickets?",
+    "category": "grounded",
+    "question": "When is written manager approval required for business travel, and when is premium economy allowed?",
+    "expected_output": "Written manager approval is required at least 7 business days prior to departure for qualifying business travel. Flights must be booked in economy or standard class unless a single flight leg exceeds 8 hours, in which case premium economy is permitted.",
     "expected_sources": [
-      "support_policy.md"
-    ],
-    "expected_output": "Matches the escalation response target stated in app/docs.",
-    "category": "grounded"
+      "travel_reimbursement_policy.md"
+    ]
   },
   {
     "id": "qa-04",
+    "category": "out_of_scope",
     "question": "What is the company's tax filing deadline in Brazil?",
-    "expected_sources": [],
-    "expected_output": "States that the provided policy context does not contain that information.",
-    "category": "unanswerable"
+    "expected_output": "I don't have information about that in the provided documents.",
+    "expected_sources": []
   }
 ]

@@ -64,4 +64,14 @@ if [ -n "$SITE_BIN" ]; then
 fi
 grep -q '.local/bin' "$HOME/.bashrc" 2>/dev/null || echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
 
+echo "Deepeval folder setup for reporting..."
+mkdir -p reports/deepeval
+
+if ! grep -q "DEEPEVAL_RESULTS_FOLDER" "$HOME/.bashrc" 2>/dev/null; then
+  cat << 'EOF' >> "$HOME/.bashrc"
+export DEEPEVAL_RESULTS_FOLDER="/workspaces/Ai-quality-engineering-evals/reports/deepeval"
+export DEEPEVAL_LOCAL_STORE="sqlite"
+export DEEPEVAL_PER_TASK_TIMEOUT_SECONDS_OVERRIDE="300"
+EOF
+fi
 echo "=== Setup complete ==="
