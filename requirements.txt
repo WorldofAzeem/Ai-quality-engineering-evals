@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+ollama
+requests
+pytest
+deepeval
+ragas
+arize-phoenix
+arize-phoenix-otel
+openinference-instrumentation-ollama
