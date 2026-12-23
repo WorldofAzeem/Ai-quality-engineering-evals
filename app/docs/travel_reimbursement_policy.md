@@ -1,4 +1,4 @@
-﻿# Northstar Electronics — Travel & Expense Reimbursement Policy
+# Northstar Electronics — Travel & Expense Reimbursement Policy
 
 ## 1. Pre-Approval & Booking Rules
 All business travel exceeding **** in estimated total cost requires written manager approval at least **7 business days** prior to departure. Flights and hotels must be booked through the corporate travel portal using economy/standard class unless a single flight leg exceeds **8 hours**, in which case premium economy is permitted.

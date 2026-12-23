@@ -70,7 +70,7 @@ class OllamaJudgeLLM(DeepEvalBaseLLM):
 def _load_golden_cases() -> list[dict[str, Any]]:
     if not GOLDEN_PATH.exists():
         raise FileNotFoundError(f"Missing golden dataset at {GOLDEN_PATH}")
-    rows = json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
+    rows = json.loads(GOLDEN_PATH.read_text(encoding="utf-8-sig"))
     if not isinstance(rows, list) or not rows:
         raise ValueError("golden_qa.json must be a non-empty JSON array.")
     return rows

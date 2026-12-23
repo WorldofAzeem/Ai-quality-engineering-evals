@@ -1,4 +1,4 @@
-﻿# Northstar Electronics — Hardware Warranty Policy
+# Northstar Electronics — Hardware Warranty Policy
 
 ## 1. Standard Coverage Period
 Northstar Electronics warrants all newly purchased hardware devices against defects in materials and workmanship for **24 months** from the original date of retail purchase. Refurbished devices sold directly by Northstar carry a **12-month** limited warranty. Accessories (cables, power adapters, and carrying cases) are covered for **6 months**.
