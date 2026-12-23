@@ -17,6 +17,13 @@ npm install -g promptfoo
 
 echo "=== 2. Installing Ollama (if missing) ==="
 if ! command -v ollama >/dev/null 2>&1; then
+  if ! command -v zstd >/dev/null 2>&1; then
+    if [ "$(id -u)" -eq 0 ]; then
+      apt-get update && apt-get install -y --no-install-recommends zstd
+    else
+      sudo apt-get update && sudo apt-get install -y --no-install-recommends zstd
+    fi
+  fi
   curl -fsSL https://ollama.com/install.sh | sh
 fi
 
