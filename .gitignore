@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment & Secrets
+.env
+*.key
+
+# Local Vector DBs & Large Model Weights
+.chroma/
+*.gguf
+*.bin
+*.safetensors
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
